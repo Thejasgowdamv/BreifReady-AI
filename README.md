@@ -58,7 +58,7 @@ BriefReady/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/sungjinwoo0001/BriefReady-AI
+git clone https://github.com/Thejasgowdamv/BriefReady-AI
 cd BriefReady
 ```
 
