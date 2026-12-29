@@ -1,6 +1,6 @@
 
 import streamlit as st
-
+from ai_features import generate_client_questions, analyze_requirements, generate_project_blueprint
 from analyzer import analyze_request, update_brief
 from utils.validator import ConstraintItem, ProjectBrief
 
@@ -382,6 +382,9 @@ def clear_project_state():
         "brief",
         "original_request",
         "update_history",
+        "ai_quetion",
+        "ai_analysis",
+        "ai_blueprint",
         "update_success",
         "deliverable_revision",
         "client_update_input",
@@ -787,7 +790,18 @@ if "brief" in st.session_state:
 
     else:
         st.success("No scope changes detected.")
+    if st.button("🧠 Run Smart Requirement Analyzer", use_container_width=True):
+        req_text = st.session_state.get("original_request", "")
+        updates_text = "\n".join(st.session_state.get("update_history", []))
+        if not req_text.strip():
+            st.warning("Original client request not found.")
+        else:
+            with st.spinner("Running Smart Requirement Analyzer..."):
+                st.session_state["ai_analysis"] = analyze_requirements(req_text, updates_text)
 
+    if "ai_analysis" in st.session_state:
+        with st.expander("Smart Requirement Analysis", expanded=True):
+            st.markdown(st.session_state["ai_analysis"])
     st.divider()
 
     # DELIVERABLES
@@ -853,7 +867,17 @@ if "brief" in st.session_state:
 
     else:
         st.success("No open questions for the client.")
+    if st.button("❓ Generate AI Follow-up Questions", use_container_width=True):
+        req_text = st.session_state.get("original_request", "")
+        if not req_text.strip():
+            st.warning("Original client request not found.")
+        else:
+            with st.spinner("Generating AI follow-up questions..."):
+                st.session_state["ai_questions"] = generate_client_questions(req_text)
 
+    if "ai_questions" in st.session_state:
+        with st.expander("AI Client Questions", expanded=True):
+            st.markdown(st.session_state["ai_questions"])
     st.divider()
 
     # EXPORT
@@ -871,10 +895,26 @@ if "brief" in st.session_state:
     )
 
     markdown_brief = build_markdown_brief(brief)
+    if st.button("📐 Generate AI Project Blueprint", use_container_width=True):
+     req_text = st.session_state.get("original_request", "")
+    if not req_text.strip():
+            st.warning("Original client request not found.")
+    else:
+            with st.spinner("Generating AI Project Blueprint..."):
+                st.session_state["ai_blueprint"] = generate_project_blueprint(
+                    req_text,
+                    st.session_state.get("ai_analysis", ""),
+                )
 
+    if "ai_blueprint" in st.session_state:
+        with st.expander("AI Project Blueprint", expanded=True):
+            st.markdown(st.session_state["ai_blueprint"])
+            export_brief = markdown_brief
+    if "ai_blueprint" in st.session_state:
+     export_brief += "\n\n---\n\n" + st.session_state["ai_blueprint"]
     st.download_button(
         label="⬇️ Download Complete Project Brief",
-        data=markdown_brief,
+        data=export_brief,
         file_name="BriefReady_Project_Brief.md",
         mime="text/markdown",
         use_container_width=True,
